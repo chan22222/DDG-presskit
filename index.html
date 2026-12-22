@@ -12,13 +12,13 @@
   <meta property="og:image" content="preview/share.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="preview/icon.png?v=forest-duo">
-  <link rel="preload" href="preview/clearing.webp" as="image" media="(min-width:941px)">
+  <link rel="preload" href="preview/clearing.webp?v=2" as="image" media="(min-width:941px)">
   <link rel="preload" href="preview/forest-small.webp" as="image" media="(min-width:621px) and (max-width:940px)">
   <link rel="preload" href="preview/forest-mobile.webp" as="image" media="(max-width:620px)">
   <link rel="stylesheet" href="style.css">
   <script defer src="files.js"></script>
   <script defer src="translations.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=forest-hd"></script>
 </head>
 <body>
   <a id="skip" class="sr-only skip" href="#about">본문으로</a>
@@ -41,7 +41,7 @@
   <main>
     <section class="hero" id="top" aria-label="땃쥐">
       <div class="scenery" aria-hidden="true">
-        <picture class="scene active"><source media="(max-width:620px)" srcset="preview/forest-mobile.webp"><source media="(max-width:940px)" srcset="preview/forest-small.webp"><img fetchpriority="high" alt="" src="preview/clearing.webp"></picture>
+        <picture class="scene active"><source media="(max-width:620px)" srcset="preview/forest-mobile.webp"><source media="(max-width:940px)" srcset="preview/forest-small.webp"><img fetchpriority="high" alt="" src="preview/clearing.webp?v=2"></picture>
         <video id="ambient" playsinline loop muted preload="none"></video>
         <div class="scene"><img alt="" data-src="preview/balloon.webp"></div>
       </div>

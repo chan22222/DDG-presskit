@@ -143,6 +143,8 @@ function poster(id){
 }
 // Ambient gameplay stops when off screen or while a clip is playing.
 const ambient=$('#ambient');
+const forestVideo='preview/clearing.mp4?v=2';
+const forestUHD='preview/clearing-4k.mp4';
 const quiet=matchMedia('(prefers-reduced-motion: reduce), (max-width: 940px)');
 let paused=false, inView=true, unavailable=false;
 function syncAmbient(){
@@ -158,11 +160,23 @@ function syncAmbient(){
     if (!show) ambient.classList.remove('ready');
     return;
   }
-  if(!ambient.hasAttribute('src'))ambient.src='preview/clearing.mp4';
-  ambient.play().catch(err=>{if(err.name!=='AbortError'){paused=true;syncAmbient()}});
+  if(!ambient.hasAttribute('src')){
+    // Account for object-fit: cover and the screen's physical pixels. Choose once per visit.
+    const width=Math.max(ambient.clientWidth,ambient.clientHeight*2560/1104)*window.devicePixelRatio;
+    ambient.src=width>2600 ? forestUHD : forestVideo;
+  }
+  const source=ambient.src;
+  ambient.play().catch(err=>{
+    if(err.name!=='AbortError' && !ambient.error && ambient.src===source){paused=true;syncAmbient()}
+  });
 }
 ambient.addEventListener('playing',()=>ambient.classList.add('ready'));
-ambient.addEventListener('error',()=>{unavailable=true;syncAmbient()});
+ambient.addEventListener('error',()=>{
+  ambient.classList.remove('ready');
+  if(ambient.getAttribute('src')===forestUHD) ambient.src=forestVideo;
+  else unavailable=true;
+  syncAmbient();
+});
 new IntersectionObserver(([entry])=>{
   inView=entry.isIntersecting;syncAmbient();
 }).observe($('#top'));
