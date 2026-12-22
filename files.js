@@ -2925,11 +2925,6 @@ const files = {
   }
 };
 const bundles = {
-  "press-kit": {
-    "file": "downloads/sengi-press-kit.zip",
-    "size": 86511875,
-    "count": 85
-  },
   "logos": {
     "file": "downloads/sengi-logos.zip",
     "size": 6388658,

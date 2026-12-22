@@ -17,6 +17,7 @@
   <link rel="preload" href="preview/forest-mobile.webp" as="image" media="(max-width:620px)">
   <link rel="stylesheet" href="style.css">
   <script defer src="files.js"></script>
+  <script defer src="translations.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -30,9 +31,9 @@
       <nav id="menu"></nav>
       <div class="locale">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.4" ry="9.5"/><path d="M2.5 12h19"/></svg>
-        <span id="langLabel">한국어</span>
+        <span id="langLabel">한국어</span><span id="langCode" aria-hidden="true">KO</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        <select aria-label="언어 / Language" id="language"><option value="ko">한국어</option><option value="en">English</option></select>
+        <select aria-label="언어" id="language"></select>
       </div>
       <button class="menuToggle" aria-controls="menu" aria-expanded="false" aria-label="메뉴"><i></i><i></i></button>
     </div>
@@ -64,6 +65,6 @@
   <footer><div class="wrap"></div></footer>
   <dialog id="viewer" aria-labelledby="viewTitle"></dialog>
   <div id="notice" role="status" aria-live="polite"></div>
-  <noscript><a href="downloads/sengi-press-kit.zip">땃쥐 프레스킷 다운로드 / Download Sengi Press Kit</a> · <a href="media/video/sengi-trailer-ko.mp4">트레일러</a> · <a href="mailto:master@saltvinegar.kr">Salt&amp;Vinegar</a></noscript>
+  <noscript><a href="media/video/sengi-trailer-ko.mp4">트레일러</a> · <a href="mailto:master@saltvinegar.kr">Salt&amp;Vinegar</a></noscript>
 </body>
 </html>
