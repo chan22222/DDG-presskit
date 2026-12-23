@@ -141,6 +141,17 @@ const files = {
     "height": 1080,
     "size": 3250072
   },
+  "g14": {
+    "file": "assets/gif/G14-tree.gif",
+    "thumb": "preview/motion/g14.webp",
+    "size": 4425866,
+    "width": 562,
+    "height": 316,
+    "seconds": 3.43,
+    "ko": "나무 넘어간다!",
+    "en": "Timber!",
+    "group": "gameplay"
+  },
   "g01": {
     "file": "assets/gif/G01-dew.gif",
     "thumb": "preview/motion/g01.webp",
@@ -349,6 +360,28 @@ const files = {
     "ko": "번갈아 폴짝",
     "en": "Taking turns",
     "group": "sticker"
+  },
+  "m13": {
+    "file": "assets/gif/M13-wallaby.gif",
+    "thumb": "preview/motion/m13.webp",
+    "size": 4521687,
+    "width": 546,
+    "height": 308,
+    "seconds": 8.16,
+    "ko": "캥거루야, 왈라비야?",
+    "en": "Kangaroo or wallaby?",
+    "group": "friends"
+  },
+  "m14": {
+    "file": "assets/gif/M14-emote.gif",
+    "thumb": "preview/motion/m14.webp",
+    "size": 4690626,
+    "width": 532,
+    "height": 300,
+    "seconds": 3.16,
+    "ko": "깜짝 놀람 이모트",
+    "en": "Surprise emote",
+    "group": "friends"
   },
   "m01": {
     "file": "assets/gif/M01-pop.gif",
@@ -3047,13 +3080,13 @@ const bundles = {
   },
   "gif-gameplay": {
     "file": "downloads/sengi-gif-gameplay.zip",
-    "size": 92950375,
-    "count": 11
+    "size": 97376361,
+    "count": 12
   },
   "gif-friends": {
     "file": "downloads/sengi-gif-friends.zip",
-    "size": 85757639,
-    "count": 10
+    "size": 94970200,
+    "count": 12
   },
   "gif-sticker": {
     "file": "downloads/sengi-gif-sticker.zip",
