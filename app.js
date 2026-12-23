@@ -65,13 +65,16 @@ const screens = ['shot1','shot2','shot3','shot4','shot5','shot6','shot7'];
 const all = Object.keys(files);
 const localized = all.filter(id=>files[id].kind==='info').map(id=>files[id].lang);
 let edition=languages[lang];
-let coverLang=videoLang, aspect='wide', motion='gameplay';
+let coverLang=videoLang, aspect='wide';
+const featuredGifs=['g14','m13','m14'];
+const isPanorama=id=>files[id].width>2*files[id].height;
+const otherGifs=all.filter(id=>files[id].group && !featuredGifs.includes(id));
 const art={
   logos:['ko-white','ko-black','en-white','en-black',...all.filter(id=>files[id].kind==='logo')],
   characters:['ttat','jwi','pals','duo'],
   covers:all.filter(id=>files[id].variant),
   'key-art':['forest','sky','balloon','art-koreana','art-english','portrait','poster-koreana','poster-english'],
-  gif:all.filter(id=>files[id].group),
+  gif:[...featuredGifs,...otherGifs.filter(id=>!isPanorama(id)),...otherGifs.filter(isPanorama)],
   steam:all.filter(id=>files[id].kind && files[id].kind!=='info')
 };
 const tabs=Object.keys(art);
@@ -83,10 +86,6 @@ const navigation = () => ({
 const groupNames = () => ({
   logos:t('Logos'),characters:t('Cutouts'),covers:t('Video covers'),
   'key-art':t('Key art'),gif:'GIF',steam:t('Steam artwork')
-});
-const motionNames=()=>({
-  gameplay:t('Adventure'),friends:t('Mischief'),banner:t('Banners'),
-  sticker:t('Stickers')
 });
 const countFor = id=>id==='steam'?localized.length:art[id].length;
 function label(id){
@@ -127,18 +126,33 @@ const facts = () => [
 function download(id, text='', svg=false){
   const file = files[id];
   const hint = label(id)+' · '+(isVideo(id)?ratio(id)+' · ':'')+(svg?'SVG':file.file.split('.').pop().toUpperCase()+' · '+size(file.size))+' '+t('download');
-  return `<a class="download ${text?'named':''}" download href="${svg?file.svg:file.file}" title="${hint}" aria-label="${hint}">${text}${ico('download')}</a>`;
+  return `<a class="download${text?' named':''}" download href="${svg?file.svg:file.file}" aria-label="${hint}">${text}${ico('download')}</a>`;
 }
 function groupLink(id){
-  const summary=id==='steam'?t('All 17 languages'):id.startsWith('gif-')?t('Get this set'):t('Download all');
-  const group=id==='screenshots'?navigation().screens:id.startsWith('gif-')?motionNames()[motion]:groupNames()[id];
+  const summary=id==='steam'?t('All 17 languages'):t('Download all');
+  const group=id==='screenshots'?navigation().screens:groupNames()[id];
   const info=size(bundles[id].size);
   return `<a class="textlink" download href="${zipHref(id)}" title="${summary} · ${info}" aria-label="${group} · ${summary}">${group} ZIP${ico('download')}<small>${info}</small></a>`;
+}
+// ZIPs stay separate to keep each download manageable. Browsing uses one gallery.
+function gifDownloads(){
+  const archives={
+    'gif-gameplay':t('Adventure'),'gif-friends':t('Mischief'),
+    'gif-banner':t('Banners'),'gif-sticker':t('Stickers'),gif:t('Steam selection · 7 GIFs')
+  };
+  return `<details class="gifDownloads"><summary class="textlink">GIF ZIP${ico('down')}</summary>
+    <div>${Object.entries(archives).map(([id,name])=>
+      `<a download href="${zipHref(id)}">${name}<small>${size(bundles[id].size)}</small>${ico('download')}</a>`
+    ).join('')}</div></details>`;
 }
 function steamLink(){
   return `<a class="outline" href="${steam}?l=${languages[lang]}" target="_blank" rel="noopener">${t('View on Steam')}${ico('link')}</a>`;
 }
 function poster(id){
+  if(isVideo(id)){
+    const clip=id.replace(/-(ko|en)$/,'');
+    return clip==='trailer'?poster('sky'):`preview/films/${clip}.webp`;
+  }
   return files[id].thumb || files[id].svg || 'preview/'+id+'.webp';
 }
 // Ambient gameplay stops when off screen or while a clip is playing.
@@ -246,10 +260,10 @@ function filmCard(id,main=false){
   const key=id+'-'+videoLang, f=files[key];
   return `<article id="${id}" class="film ${main?'trailer':''}">
     <button class="media" data-view="${key}" aria-label="${t('Play')} · ${label(key)}">
-      <img src="${main?poster('sky'):poster(key)}" alt="" ${main?'':'loading="lazy"'}>
+      <img src="${poster(key)}" alt="" ${main?'':'loading="lazy"'}>
       <span class="play">${ico('play')}</span><time>${duration(f.seconds)}</time>
     </button>
-    <div class="meta"><h3>${label(key)}${main?'<small class="videoBadge">'+videoLang.toUpperCase()+' · 1080p60</small>':''}</h3><div class="filmDownloads">${formats(key).map(k=>download(k,ratio(k))).join('')}</div></div>
+    <div class="meta">${main?'<small class="videoBadge">'+videoLang.toUpperCase()+' · 1080p60</small>':''}<div class="filmDownloads">${formats(key).map(k=>download(k,ratio(k))).join('')}</div></div>
   </article>`;
 }
 function ratioChoice(id){
@@ -259,21 +273,20 @@ function ratioChoice(id){
     `<button data-ratio="${k}" aria-pressed="${k===id}">${ratio(k)}</button>`).join('')}</div>`;
 }
 function pictureCard(id,kind){
-  const f=files[id], shot=kind==='screens';
+  const f=files[id], shot=kind==='screens', gif=kind==='gif';
   const variant=(f.svg?' logo':'')+(id.endsWith('-white')?' onBlack':'')+(kind==='characters'?' cutout':'')+
-    (f.kind?' '+f.kind+(f.kind==='logo'?' onBlack':''):'')+(f.group?' '+f.group:'');
-  const gif=!!f.group;
-  const format=f.variant?'JPG':gif?'GIF':'PNG';
+    (f.kind?' '+f.kind+(f.kind==='logo'?' onBlack':''):'')+(gif&&isPanorama(id)?' panorama':'');
   const name=label(id);
-  const titleText=f.kind==='logo'?(kind==='localized'?f.native:t(f.en)):f.variant?t(f.en):name;
-  const note=f.kind && f.kind!=='logo'?`<small>${f.width} × ${f.height}</small>`:'';
+  let links=download(id);
+  if(f.svg)links=`<div class="meta">${download(id,'SVG',true)}${download(id,'PNG')}</div>`;
+  if(kind==='localized')links=`<div class="meta">${download(id,f.native)}</div>`;
   return `<article class="picture${variant}">
     <button class="media" data-view="${id}" aria-label="${t('View')} · ${name}">
       <img loading="${kind==='characters'?'eager':'lazy'}" fetchpriority="low" src="${poster(id)}" alt="${name}">
-      ${gif?'<span class="play">'+ico('play')+'</span><time>'+f.seconds.toFixed(1)+'s</time>':''}
+      ${gif?'<span class="play">'+ico('play')+'</span>':''}
       ${shot?'<span class="expand">'+ico('expand')+'</span>':''}
     </button>
-    ${shot?download(id):`<div class="meta"><h3>${titleText}${f.variant?' <b>'+f.variant+'</b>':''}${note}</h3>${f.svg?download(id,'SVG',true):''}${download(id,format)}</div>`}
+    ${links}
   </article>`;
 }
 function chooseFilter(name,options,active){
@@ -312,11 +325,6 @@ function libraryContent(){
       ${chooseFilter('language',{ko:t('Korean'),en:t('English')},coverLang)}</div>
       ${gallery(ids,'covers '+aspect)}`;
   }
-  if(artType==='gif'){
-    const filtered=art.gif.filter(id=>files[id].group===motion);
-    return `<div class="filters">${chooseFilter('motion',motionNames(),motion)}<a class="textlink" download href="${zipHref('gif')}">${t('Steam selection · 7 GIFs')} ${ico('download')}</a></div>
-      ${gallery(filtered,'gif '+motion)}`;
-  }
   if(artType==='logos'){
     const current='steam-'+languages[lang]+'-logo';
     const standard=gallery(lang==='en'?['en-white','en-black','ko-white','ko-black']:art.logos.slice(0,4),'logos');
@@ -331,8 +339,8 @@ function libraryContent(){
 }
 function showArt(){
   const names=groupNames();
-  const bundle=artType==='gif'?'gif-'+motion:artType;
-  $('#art').innerHTML=`<div class="heading"><h2>${navigation().art}</h2>${groupLink(bundle)}</div>
+  const downloads=artType==='gif'?gifDownloads():groupLink(artType);
+  $('#art').innerHTML=`<div class="heading"><h2>${navigation().art}</h2>${downloads}</div>
     <div class="tabs" role="group" aria-label="${navigation().art}">${tabs.map(id=>`<button data-tab="${id}" aria-pressed="${id===artType}">${names[id]}<span>${countFor(id)}</span></button>`).join('')}</div>
     ${libraryContent()}`;
 }
@@ -340,7 +348,6 @@ function saveLibraryLink(){
   const url=new URL(location.href);
   for(const param of ['edition','group','covers','shape'])url.searchParams.delete(param);
   if(artType==='steam')url.searchParams.set('edition',edition);
-  if(artType==='gif')url.searchParams.set('group',motion);
   if(artType==='covers'){
     url.searchParams.set('covers',coverLang);url.searchParams.set('shape',aspect);
   }
@@ -358,7 +365,6 @@ $('#art').addEventListener('click',event=>{
   const {filter,value}=trigger.dataset;
   if(filter==='language')coverLang=value;
   if(filter==='aspect')aspect=value;
-  if(filter==='motion')motion=value;
   showArt();saveLibraryLink();
   $('[data-filter="'+filter+'"][aria-pressed=true]').focus({preventScroll:true});
 });
@@ -387,7 +393,7 @@ function render(){
   $('#contact').innerHTML=`
     <div><h2>${t('Press & partnerships')}</h2>
       <div class="mail"><a href="mailto:${email}">${email}</a><button data-copy="email" aria-label="${t('Copy email address')}">${ico('copy')}</button></div>
-      <p>${t('You may record, stream, share and monetize your own gameplay.')}</p>
+      <p>${t('You’re free to record, stream, share and monetize gameplay footage and press kit materials.')}</p>
     </div>
     <div class="package">
       <a download href="assets/info/sengi-${lang}.txt" class="textlink">${ico('download')}${t('Game information')} <small>TXT</small></a>
@@ -404,6 +410,7 @@ function showItem(index,resume=null){
   const kind=video?'MP4':gif?'GIF':f.variant?'JPG':'PNG';
   const step=track.length>1;
   ambient.pause();
+  view.setAttribute('aria-label',titleText);
   view.className=video&&!main?'portrait':'';
   view.innerHTML=`
     <div class="viewerBar"><span>${pad(selected+1)} &nbsp;/&nbsp; ${pad(track.length)}</span>
@@ -411,12 +418,12 @@ function showItem(index,resume=null){
     <div class="viewerBody">
       ${step?`<button class="round prev" data-offset="-1" aria-label="${t('Previous')}">${ico('left')}</button>`:''}
       <div class="frame ${id.endsWith('-black')?'white':''}">
-       ${video?`<video playsinline controls preload="metadata" poster="${id==='trailer-'+videoLang?poster('sky'):bigSrc}" src="${f.file}" aria-label="${titleText}"></video>`:`<img alt="${titleText}" src="${bigSrc}">`}
+       ${video?`<video playsinline controls preload="metadata" poster="${bigSrc}" src="${f.file}" aria-label="${titleText}"></video>`:`<img alt="${titleText}" src="${bigSrc}">`}
       </div>
       ${step?`<button class="round next" data-offset="1" aria-label="${t('Next')}">${ico('right')}</button>`:''}
     </div>
-    <div class="viewerFoot"><div><div class="movieTitle"><h3 id="viewTitle">${titleText}</h3>${video?ratioChoice(id):''}</div>
-     <small>${f.width} × ${f.height} · ${video?duration(f.seconds)+' · ':''}${size(f.size)}</small></div>
+    <div class="viewerFoot"><div>${video?ratioChoice(id):''}
+     <small>${f.width} × ${f.height} · ${video?duration(f.seconds)+' · ':gif?f.seconds.toFixed(1)+'s · ':''}${size(f.size)}</small></div>
      ${f.cover?`<a class="download named" href="${f.cover}" download title="${t('Download cover')}" aria-label="${t('Download cover')}">JPG${ico('download')}</a>`:''}
      ${f.svg?download(id,'SVG',true):''}${download(id,kind)}</div>`;
   if(!view.open) { document.body.classList.add('watching'); view.showModal(); }
@@ -491,6 +498,7 @@ function menu(open) {
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,a');
+  if(!e.target.closest('.gifDownloads summary'))$('.gifDownloads[open]')?.removeAttribute('open');
   if(!e.target.closest('#masthead')||b?.tagName==='A') menu(false);
   if(!b)return;
   if(b.hasAttribute('data-view'))openMedia(b);
@@ -505,7 +513,11 @@ document.addEventListener('click',e=>{
   if(b.matches('.menuToggle'))menu(b.getAttribute('aria-expanded')!=='true');
 });
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape')menu(false);
+  if(e.key==='Escape'){
+    menu(false);
+    const archives=$('.gifDownloads[open]');
+    if(archives){archives.open=false;$('summary',archives).focus();}
+  }
   if(!view.open||e.target.tagName==='VIDEO')return;
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     e.preventDefault(); showItem(selected+(e.key==='ArrowLeft'?-1:1));
@@ -550,10 +562,10 @@ function goToFragment(){
   if(Object.hasOwn(art,key)){
     const args = new URLSearchParams(location.search);
     if(localized.includes(args.get('edition')))edition=args.get('edition');
-    if(Object.hasOwn(motionNames(),args.get('group')))motion=args.get('group');
     if(['ko','en'].includes(args.get('covers')))coverLang=args.get('covers');
     if(['wide','tall'].includes(args.get('shape')))aspect=args.get('shape');
     artType=key;showArt();
+    if(key==='gif'&&args.has('group'))saveLibraryLink();
     $('#art').scrollIntoView({behavior:'instant'});
   }else if([...shorts,'trailer',...Object.keys(navigation())].includes(key)) {
     document.getElementById(key).scrollIntoView({behavior:'instant',inline:'center'});
